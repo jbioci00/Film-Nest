@@ -1,6 +1,4 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 import {
   FaPhone,
   FaEnvelope,
@@ -11,136 +9,110 @@ import {
   FaTwitter,
 } from "react-icons/fa";
 import { Logo } from "./Logo";
-import Link from "next/link";
+
+const socials = [
+  { label: "Facebook", href: "https://www.facebook.com/yourpage", icon: <FaFacebook /> },
+  { label: "Twitter", href: "https://twitter.com/yourhandle", icon: <FaTwitter /> },
+  { label: "Instagram", href: "https://www.instagram.com/yourhandle", icon: <FaInstagram /> },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/yourprofile", icon: <FaLinkedin /> },
+];
+
+const explore = [
+  { label: "Movies", href: "/Movies" },
+  { label: "TV Shows", href: "/TVShows" },
+  { label: "Your account", href: "/Account" },
+  { label: "About us", href: "/AboutUs" },
+];
 
 export const Footer = () => {
-  const [sitemapOpen, setSitemapOpen] = useState(false);
-
   return (
-    <footer className="bg-gray-800 text-white py-8">
-      <div className="container mx-auto flex flex-col md:flex-row justify-center md:justify-around items-center gap-8">
-        {/* Logo */}
-        <div className="flex justify-center md:justify-start w-full md:w-auto">
+    <footer className="mt-auto border-t border-white/10 bg-neutral-950">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1.2fr] md:px-8">
+        {/* O stranici */}
+        <div>
           <Logo />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-neutral-400">
+            Discover, track and review the movies and TV shows you love.
+          </p>
+          <div className="mt-6 flex gap-2">
+            {socials.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-neutral-400 transition-colors hover:border-yellow-400/60 hover:text-yellow-400"
+              >
+                {s.icon}
+              </a>
+            ))}
+          </div>
         </div>
 
-        {/* Sitemap */}
-        <div className="w-full md:w-auto text-center md:text-left">
-          <h3
-            className="text-lg font-bold mb-2 cursor-pointer md:cursor-auto hover:text-yellow-400"
-            onClick={() => setSitemapOpen(!sitemapOpen)}
-          >
-            Sitemap
+        {/* Linkovi */}
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">
+            Explore
           </h3>
-          <ul
-            className={`mt-2 md:mt-4 space-y-2 ${sitemapOpen ? "block" : "hidden"} md:block text-white text-lg`}
-          >
-            <li>
-              <Link
-                href="/Movies"
-                className="text-white hover:text-yellow-400 block"
-              >
-                Movies
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/TVShows"
-                className="text-white hover:text-yellow-400 block"
-              >
-                TV Shows
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/Account"
-                className="text-white hover:text-yellow-400 block"
-              >
-                Account
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/AboutUs"
-                className="text-white hover:text-yellow-400 block"
-              >
-                About Us
-              </Link>
-            </li>
+          <ul className="mt-4 space-y-3">
+            {explore.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-sm text-neutral-300 transition-colors hover:text-yellow-400"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        {/* Contact */}
-        <div className="text-center md:text-left w-full md:w-auto flex flex-col items-center md:items-start">
-          <h3 className="text-lg font-bold mb-4">Contact Us</h3>
-          <p className="flex items-center justify-center md:justify-start mb-2">
-            <FaMapMarkerAlt className="mr-2" />
-            <a
-              href="https://www.google.com/maps?q=Ruđera+Boškovića+32,+21000+Split,+Hrvatska"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white hover:text-yellow-400"
-            >
-              Ruđera Boškovića 32, 21000 Split, Hrvatska
-            </a>
-          </p>
-          <p className="flex items-center justify-center md:justify-start mb-2">
-            <FaPhone className="mr-2" />
-            <a
-              href="tel:+385000000"
-              className="text-white hover:text-yellow-400"
-            >
-              +385 000 000
-            </a>
-          </p>
-          <p className="flex items-center justify-center md:justify-start mb-2">
-            <FaEnvelope className="mr-2" />
-            <a
-              href="mailto:filmnest@fesb.hr"
-              className="text-white hover:text-yellow-400"
-            >
-              filmnest@fesb.hr
-            </a>
-          </p>
-          <div className="flex space-x-4 justify-center md:justify-start mt-4">
-            <a
-              href="https://www.facebook.com/yourpage"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white hover:text-yellow-400"
-            >
-              <FaFacebook size={24} />
-            </a>
-            <a
-              href="https://twitter.com/yourhandle"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white hover:text-yellow-400"
-            >
-              <FaTwitter size={24} />
-            </a>
-            <a
-              href="https://www.instagram.com/yourhandle"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white hover:text-yellow-400"
-            >
-              <FaInstagram size={24} />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/yourprofile"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white hover:text-yellow-400"
-            >
-              <FaLinkedin size={24} />
-            </a>
-          </div>
+        {/* Kontakt */}
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">
+            Contact
+          </h3>
+          <ul className="mt-4 space-y-3 text-sm text-neutral-300">
+            <li>
+              <a
+                href="https://www.google.com/maps?q=Ruđera+Boškovića+32,+21000+Split,+Hrvatska"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 transition-colors hover:text-yellow-400"
+              >
+                <FaMapMarkerAlt className="mt-0.5 shrink-0 text-yellow-400" />
+                Ruđera Boškovića 32, 21000 Split, Hrvatska
+              </a>
+            </li>
+            <li>
+              <a
+                href="tel:+385000000"
+                className="flex items-center gap-3 transition-colors hover:text-yellow-400"
+              >
+                <FaPhone className="shrink-0 text-yellow-400" />
+                +385 000 000
+              </a>
+            </li>
+            <li>
+              <a
+                href="mailto:filmnest@fesb.hr"
+                className="flex items-center gap-3 transition-colors hover:text-yellow-400"
+              >
+                <FaEnvelope className="shrink-0 text-yellow-400" />
+                filmnest@fesb.hr
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
-      <p className="text-center text-sm mt-8">
-        &copy; {new Date().getFullYear()} FilmNest. All Rights Reserved.
-      </p>
+
+      <div className="border-t border-white/5">
+        <p className="mx-auto max-w-7xl px-4 py-6 text-center text-xs text-neutral-500 md:px-8 md:text-left">
+          &copy; {new Date().getFullYear()} FilmNest. All rights reserved.
+        </p>
+      </div>
     </footer>
   );
 };

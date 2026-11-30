@@ -1,29 +1,67 @@
 "use client";
 
-import { Navigation } from "../components/Navigation";
-import { Footer } from "../components/footer";
+import Link from "next/link";
+import { FaCompass, FaBookmark, FaStar, FaCode, FaUsers } from "react-icons/fa";
+import { PageContainer, PageHeader } from "../components/PageHeader";
+
+const features = [
+  {
+    icon: <FaCompass />,
+    title: "Discover",
+    text: "Browse movies and TV shows and filter them by genre, release year and rating.",
+  },
+  {
+    icon: <FaBookmark />,
+    title: "Track",
+    text: "Save titles to your personal watchlist so you always know what to watch next.",
+  },
+  {
+    icon: <FaStar />,
+    title: "Review",
+    text: "Rate what you have seen and read what other viewers think.",
+  },
+];
 
 export default function AboutUs() {
   return (
-    <div className="bg-background text-foreground min-h-screen flex flex-col">
-      {/* Navigation Bar */}
-      <Navigation />
-      <div className="mt-28 mx-4 md:mx-8">
-        {/* Hero Section */}
-        <div className="  relative w-full flex flex-col items-start justify-center py-8 md:py-12 px-4 md:px-6 mb-10 animate-fadeIn">
-          <h1 className="text-3xl md:text-5xl font-extrabold mb-2  md:mb-3 leading-tight md:leading-snug tracking-tight">
-            <span className="text-yellow-500   drop-shadow-md">About</span>
-            <span className="text-black dark:text-white drop-shadow-sm ml-1">
-              Us
-            </span>
-          </h1>
-          <p className="text-gray-400 font-medium text-lg md:text-xl max-w-xl mt-2">
-            Learn more about FilmNest and the team behind it!
-          </p>
-        </div>
+    <PageContainer className="max-w-5xl">
+      <PageHeader
+        eyebrow="About"
+        title="About"
+        highlight="FilmNest"
+        subtitle="Learn more about FilmNest and the team behind it."
+      />
 
-        {/* About Section */}
-        <section className="max-w-4xl mx-auto mb-16 px-4 space-y-6 text-lg text-gray-700 dark:text-white">
+      {/* Sto nudimo */}
+      <section className="grid gap-4 md:grid-cols-3">
+        {features.map((f, i) => (
+          <div
+            key={f.title}
+            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-colors hover:border-yellow-400/40 animate-fade-up"
+            style={{ animationDelay: `${i * 100}ms` }}
+          >
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-yellow-400/10 text-yellow-400 ring-1 ring-yellow-400/20">
+              {f.icon}
+            </span>
+            <h2 className="mt-4 text-lg font-semibold text-white">{f.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+              {f.text}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      {/* Prica */}
+      <section className="mt-14 grid gap-10 md:grid-cols-[1fr_1.6fr]">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-yellow-400">
+            Our story
+          </p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-white">
+            Made by film lovers, for film lovers.
+          </h2>
+        </div>
+        <div className="space-y-5 text-lg leading-relaxed text-neutral-300">
           <p>
             FilmNest is a passionate community of movie and TV show enthusiasts.
             Our mission is to help viewers discover, track, and enjoy the best
@@ -41,10 +79,45 @@ export default function AboutUs() {
             favorites, get recommendations, and never miss out on the shows and
             movies you love.
           </p>
-        </section>
-      </div>
-      {/* Footer */}
-      <Footer />
-    </div>
+        </div>
+      </section>
+
+      {/* Tehnologije i poziv */}
+      <section className="mt-14 grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <h2 className="flex items-center gap-2 font-semibold text-white">
+            <FaCode className="text-yellow-400" /> Built with
+          </h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "Vercel"].map(
+              (t) => (
+                <span
+                  key={t}
+                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-neutral-300"
+                >
+                  {t}
+                </span>
+              ),
+            )}
+          </div>
+        </div>
+        <div className="flex flex-col justify-between rounded-2xl border border-yellow-400/20 bg-gradient-to-br from-yellow-400/15 to-transparent p-6">
+          <div>
+            <h2 className="flex items-center gap-2 font-semibold text-white">
+              <FaUsers className="text-yellow-400" /> Join the community
+            </h2>
+            <p className="mt-2 text-sm text-neutral-300">
+              Create a free account and start your watchlist today.
+            </p>
+          </div>
+          <Link
+            href="/Account"
+            className="mt-5 inline-flex w-fit rounded-xl bg-yellow-400 px-5 py-2.5 font-semibold text-neutral-950 transition hover:bg-yellow-300"
+          >
+            Get started
+          </Link>
+        </div>
+      </section>
+    </PageContainer>
   );
 }

@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/navigation";
-import { FaEnvelope, FaLock } from "react-icons/fa";
-import { Footer } from "@/app/components/footer";
-import { Navigation } from "@/app/components/Navigation";
+import { FaEnvelope, FaLock, FaFilm, FaBookmark, FaStar } from "react-icons/fa";
+import { supabase } from "@/lib/supabaseClient";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -15,106 +13,153 @@ export default function AccountPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const switchTab = (tab: "login" | "register") => {
+    setActiveTab(tab);
+    setError(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    setSubmitting(true);
 
-    if (activeTab === "login") {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) {
-        setError(
-          error.message === "Invalid login credentials"
-            ? "Invalid email or password."
-            : error.message,
-        );
-        return;
+    try {
+      if (activeTab === "login") {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) {
+          setError(
+            error.message === "Invalid login credentials"
+              ? "Invalid email or password."
+              : error.message,
+          );
+          return;
+        }
+        router.push("/Account/dashboard");
+      } else {
+        if (password !== confirmPassword) {
+          setError("Passwords do not match!");
+          return;
+        }
+        if (password.length < 6) {
+          setError("Password must be at least 6 characters.");
+          return;
+        }
+        const { error } = await supabase.auth.signUp({ email, password });
+        if (error) {
+          setError(
+            error.message.includes("User already registered")
+              ? "This email is already registered."
+              : error.message,
+          );
+          return;
+        }
+        setSuccess("Check your email for confirmation!");
+        setActiveTab("login");
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
       }
-      router.push("/Account/dashboard");
-    } else {
-      if (password !== confirmPassword) {
-        setError("Passwords do not match!");
-        return;
-      }
-      if (password.length < 6) {
-        setError("Password must be at least 6 characters.");
-        return;
-      }
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) {
-        setError(
-          error.message.includes("User already registered")
-            ? "This email is already registered."
-            : error.message,
-        );
-        return;
-      }
-      setSuccess("Check your email for confirmation!");
-      setActiveTab("login");
-      setEmail("");
-      setPassword("");
-      setConfirmPassword("");
+    } finally {
+      setSubmitting(false);
     }
   };
 
+  const input =
+    "w-full rounded-xl border border-white/10 bg-neutral-950 py-3 pl-11 pr-4 text-white placeholder:text-neutral-600 transition focus:border-yellow-400/60 focus:outline-none focus:ring-2 focus:ring-yellow-400/30";
+
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <Navigation />
-      <div className="flex-grow flex items-center justify-center p-6 mt-20">
-        <div className="m-28 bg-white/90 dark:bg-gray-900/40 dark:backdrop-blur-sm shadow-md rounded-lg p-8 w-full max-w-md border border-gray-200 dark:border-gray-700 animate-fadeIn">
-          {/* Tabs */}
-          <div className="flex justify-between mb-6 gap-2">
-            <button
-              onClick={() => setActiveTab("login")}
-              className={`flex-1 py-3 px-4 text-lg font-semibold rounded-lg transition-all duration-300 ${
-                activeTab === "login"
-                  ? "bg-yellow-400/20 text-yellow-400 border-2 border-yellow-400"
-                  : "bg-gray-200 dark:bg-gray-800/20 text-gray-900 dark:text-gray-100 hover:bg-yellow-400/20 hover:text-yellow-400"
-              }`}
-            >
-              Log into your account.
-            </button>
-            <button
-              onClick={() => setActiveTab("register")}
-              className={`flex-1 py-3 px-4 text-lg font-semibold rounded-lg transition-all duration-300 ${
-                activeTab === "register"
-                  ? "bg-yellow-400/20 text-yellow-400 border-2 border-yellow-400"
-                  : "bg-gray-200 dark:bg-gray-800/20 text-gray-900 dark:text-gray-100 hover:bg-yellow-400/20 hover:text-yellow-400"
-              }`}
-            >
-              Create a new account.
-            </button>
+    <div className="relative isolate overflow-hidden">
+      <div className="absolute left-1/2 top-0 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-yellow-400/10 blur-3xl" />
+
+      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-12 px-4 pb-16 pt-28 md:px-8 lg:grid-cols-2">
+        {/* Lijeva strana: zasto se prijaviti */}
+        <div className="hidden animate-fade-up lg:block">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-yellow-400">
+            Your account
+          </p>
+          <h1 className="mt-3 text-5xl font-extrabold leading-tight tracking-tight text-white">
+            Everything you watch,
+            <br />
+            <span className="text-yellow-400">in one place.</span>
+          </h1>
+          <ul className="mt-10 space-y-5">
+            {[
+              { icon: <FaBookmark />, title: "Build a watchlist", text: "Save movies and shows to watch later." },
+              { icon: <FaStar />, title: "Rate and review", text: "Share what you think with other viewers." },
+              { icon: <FaFilm />, title: "Discover more", text: "Filter by genre, year and rating." },
+            ].map((f) => (
+              <li key={f.title} className="flex items-start gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-yellow-400/10 text-yellow-400 ring-1 ring-yellow-400/20">
+                  {f.icon}
+                </span>
+                <div>
+                  <p className="font-semibold text-white">{f.title}</p>
+                  <p className="text-neutral-400">{f.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Obrazac */}
+        <div className="mx-auto w-full max-w-md animate-fade-up rounded-3xl border border-white/10 bg-neutral-900/70 p-8 shadow-2xl shadow-black/50 backdrop-blur-xl">
+          <h2 className="text-2xl font-bold text-white">
+            {activeTab === "login" ? "Welcome back" : "Create your account"}
+          </h2>
+          <p className="mt-1 text-sm text-neutral-400">
+            {activeTab === "login"
+              ? "Log in to see your watchlist and reviews."
+              : "It only takes a minute."}
+          </p>
+
+          {/* Kartice */}
+          <div className="mt-6 grid grid-cols-2 rounded-xl border border-white/10 bg-neutral-950 p-1">
+            {(["login", "register"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => switchTab(tab)}
+                className={`rounded-lg py-2 text-sm font-semibold transition-colors ${
+                  activeTab === tab
+                    ? "bg-yellow-400 text-neutral-950 shadow"
+                    : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                {tab === "login" ? "Log in" : "Register"}
+              </button>
+            ))}
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Error/Success Messages */}
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             {error && (
-              <p className="text-red-500 font-semibold text-center bg-red-100/50 rounded-lg p-3">
+              <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-center text-sm font-medium text-red-300 animate-fade-in">
                 {error}
               </p>
             )}
             {success && (
-              <p className="text-green-500 font-semibold text-center bg-green-100/50 rounded-lg p-3">
+              <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center text-sm font-medium text-emerald-300 animate-fade-in">
                 {success}
               </p>
             )}
 
-            {/* Email */}
-            <div className="relative">
-              <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+            <div>
+              <label htmlFor="email" className="mb-2 block text-sm font-medium text-neutral-300">
                 Email
               </label>
               <div className="relative">
-                <FaEnvelope className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <FaEnvelope className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500" />
                 <input
+                  id="email"
                   type="email"
-                  placeholder="Enter your email"
-                  className="w-full p-3 pl-10 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-300 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 hover:ring-2 hover:ring-yellow-400/50 transition-all duration-300"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  className={input}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -122,17 +167,18 @@ export default function AccountPage() {
               </div>
             </div>
 
-            {/* Password */}
-            <div className="relative">
-              <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
+            <div>
+              <label htmlFor="password" className="mb-2 block text-sm font-medium text-neutral-300">
                 Password
               </label>
               <div className="relative">
-                <FaLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <FaLock className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500" />
                 <input
+                  id="password"
                   type="password"
-                  placeholder="Enter your password"
-                  className="w-full p-3 pl-10 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-300 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 hover:ring-2 hover:ring-yellow-400/50 transition-all duration-300"
+                  autoComplete={activeTab === "login" ? "current-password" : "new-password"}
+                  placeholder="••••••••"
+                  className={input}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -140,18 +186,19 @@ export default function AccountPage() {
               </div>
             </div>
 
-            {/* Confirm Password (Register only) */}
             {activeTab === "register" && (
-              <div className="relative">
-                <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">
-                  Confirm Password
+              <div className="animate-fade-in">
+                <label htmlFor="confirm" className="mb-2 block text-sm font-medium text-neutral-300">
+                  Confirm password
                 </label>
                 <div className="relative">
-                  <FaLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <FaLock className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500" />
                   <input
+                    id="confirm"
                     type="password"
-                    placeholder="Confirm your password"
-                    className="w-full p-3 pl-10 dark:text-white rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-300 dark:border-gray-600 text-foreground focus:outline-none focus:ring-2 focus:ring-yellow-400 hover:ring-2 hover:ring-yellow-400/50 transition-all duration-300"
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                    className={input}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
@@ -160,17 +207,20 @@ export default function AccountPage() {
               </div>
             )}
 
-            {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-yellow-400 text-gray-900 px-4 py-3 rounded-lg font-semibold shadow-md hover:bg-yellow-500 hover:scale-105 transition-all duration-300"
+              disabled={submitting}
+              className="w-full rounded-xl bg-yellow-400 py-3 font-semibold text-neutral-950 shadow-lg shadow-yellow-400/20 transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {activeTab === "login" ? "Log In" : "Register"}
+              {submitting
+                ? "Please wait..."
+                : activeTab === "login"
+                  ? "Log in"
+                  : "Create account"}
             </button>
           </form>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

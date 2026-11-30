@@ -5,39 +5,42 @@ import { FaFilm } from "react-icons/fa";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gray-900 text-white flex flex-col items-center justify-center p-6">
-      {/* Film Icon */}
-      <FaFilm className="text-yellow-400 text-8xl mb-6 opacity-80 animate-flicker" />
+    <div className="relative isolate flex min-h-[80vh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-28 text-center">
+      <div className="absolute left-1/2 top-1/3 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-yellow-400/10 blur-3xl" />
 
-      {/* Header */}
-      <h1 className="text-5xl md:text-7xl font-extrabold text-yellow-400 mb-4 text-center">
-        404 - Film Not Found!
+      <span className="grid h-20 w-20 place-items-center rounded-3xl bg-yellow-400/10 text-4xl text-yellow-400 ring-1 ring-yellow-400/20 animate-flicker">
+        <FaFilm />
+      </span>
+
+      <p className="mt-8 font-mono text-sm font-semibold uppercase tracking-[0.3em] text-yellow-400">
+        Error 404
+      </p>
+      <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white md:text-6xl">
+        Film not found
       </h1>
-
-      {/* Message with Emoji */}
-      <p className="text-lg md:text-2xl text-gray-300 mb-8 text-center">
-        This movie is off the program! 🎥 Find something new! 😊
+      <p className="mt-4 max-w-md text-lg text-neutral-400">
+        This movie is off the program. Let&apos;s find you something new to
+        watch.
       </p>
 
-      {/* Navigation Buttons */}
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Link
           href="/"
-          className="bg-yellow-400 text-gray-900 py-3 px-6 rounded-lg font-bold hover:bg-yellow-500 transition-colors"
+          className="rounded-xl bg-yellow-400 px-6 py-3 font-semibold text-neutral-950 transition hover:bg-yellow-300"
         >
-          Back to Home
+          Back to home
         </Link>
         <Link
           href="/Movies"
-          className="bg-gray-700 text-white py-3 px-6 rounded-lg font-bold hover:bg-gray-600 transition-colors"
+          className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
         >
-          Explore Movies
+          Explore movies
         </Link>
         <Link
           href="/TVShows"
-          className="bg-gray-700 text-white py-3 px-6 rounded-lg font-bold hover:bg-gray-600 transition-colors"
+          className="rounded-xl border border-white/15 bg-white/5 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
         >
-          Explore TV Shows
+          Explore TV shows
         </Link>
       </div>
     </div>
