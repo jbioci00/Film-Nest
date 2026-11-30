@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Navigation } from "./components/Navigation";
 import { Footer } from "./components/footer";
 import { supabase } from "@/lib/supabaseClient";
 import Image from "next/image";
@@ -9,16 +8,65 @@ import { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { toast } from "react-toastify";
 
-export default function Home() {
-  type Media = {
-    id: number;
-    title: string;
-    image: string;
-    genre: string;
-    release_year: number;
-    rating: number;
-  };
+type Media = {
+  id: number;
+  title: string;
+  image: string;
+  genre: string;
+  release_year: number;
+  rating: number;
+};
 
+type MediaType = "movie" | "tv_show";
+
+function MediaCard({
+  item,
+  type,
+  onAdd,
+}: {
+  item: Media;
+  type: MediaType;
+  onAdd: (item: Media, type: MediaType) => void;
+}) {
+  return (
+    <div className="group">
+      <Link
+        href={type === "movie" ? `/Movies/${item.id}` : `/TVShows/${item.id}`}
+        className="block"
+      >
+        <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-neutral-800 shadow-lg ring-1 ring-white/10 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-hover:ring-yellow-400/60">
+          <Image
+            src={item.image}
+            alt={item.title}
+            fill
+            sizes="(min-width: 1280px) 16vw, (min-width: 640px) 30vw, 45vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            unoptimized
+          />
+          <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-sm font-bold text-yellow-400 backdrop-blur">
+            <span>★</span>
+            {item.rating}
+          </div>
+        </div>
+        <h3 className="mt-3 truncate font-semibold text-white transition-colors group-hover:text-yellow-400">
+          {item.title}
+        </h3>
+        <p className="text-sm text-neutral-400">
+          {item.release_year} · {item.genre}
+        </p>
+      </Link>
+
+      <button
+        onClick={() => onAdd(item, type)}
+        className="mt-3 w-full rounded-lg border border-yellow-400/60 py-2 text-sm font-semibold text-yellow-400 transition hover:bg-yellow-400 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+      >
+        + Watchlist
+      </button>
+    </div>
+  );
+}
+
+export default function Home() {
   const [movies, setMovies] = useState<Media[]>([]);
   const [tvShows, setTvShows] = useState<Media[]>([]);
   const [user, setUser] = useState<User | null>(null);
@@ -37,7 +85,7 @@ export default function Home() {
       .select("id, title, image, genre, release_year, rating");
     if (!error && data) {
       const shuffled = data.sort(() => 0.5 - Math.random());
-      setMovies(shuffled.slice(0, 3));
+      setMovies(shuffled.slice(0, 6));
     }
   };
 
@@ -47,11 +95,11 @@ export default function Home() {
       .select("id, title, image, genre, release_year, rating");
     if (!error && data) {
       const shuffled = data.sort(() => 0.5 - Math.random());
-      setTvShows(shuffled.slice(0, 3));
+      setTvShows(shuffled.slice(0, 6));
     }
   };
 
-  const addToWatchlist = async (item: Media, type: "movie" | "tv_show") => {
+  const addToWatchlist = async (item: Media, type: MediaType) => {
     if (!user) {
       toast.error("Please sign in to add to your watchlist.");
       return;
@@ -84,94 +132,79 @@ export default function Home() {
     fetchTvShows();
   }, []);
 
-  const MediaCard = ({
-    item,
-    type,
-  }: {
-    item: Media;
-    type: "movie" | "tv_show";
-  }) => (
-    <Link
-      href={type === "movie" ? `/Movies/${item.id}` : `/TVShows/${item.id}`}
-      className="group relative overflow-hidden rounded-2xl shadow-xl flex flex-col md:flex-row cursor-pointer transition-transform hover:scale-105 hover:shadow-2xl no-underline"
-    >
-      {/* Slika */}
-      <div className="w-full md:w-3/5 relative h-64 md:h-auto">
-        <Image
-          src={item.image}
-          alt={item.title}
-          width={800}
-          height={1200}
-          className="object-cover w-full h-full transition-transform group-hover:scale-105"
-          unoptimized
-        />
-        <div className="absolute inset-0 bg-black bg-opacity-10 opacity-0 group-hover:opacity-20 transition-opacity" />
-      </div>
-
-      {/* Info */}
-      <div className="bg-background w-full md:w-2/5 p-6 flex flex-col justify-between relative z-10">
-        <div className="flex-1">
-          <h3 className="text-2xl md:text-3xl font-extrabold mb-2 md:mb-3 group-hover:text-yellow-500 transition-colors">
-            {item.title}
-          </h3>
-          <p className="text-gray-700 mb-1 font-semibold">{item.genre}</p>
-          <p className="text-gray-700 mb-1">
-            Release Year: {item.release_year}
-          </p>
-          <p className="text-yellow-500 font-bold mb-4 md:mb-6 text-lg md:text-xl">
-            Rating: {item.rating}
-          </p>
-        </div>
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            addToWatchlist(item, type);
-          }}
-          className="bg-yellow-400 text-black py-3 px-6 md:px-8 rounded-xl hover:bg-yellow-500 font-bold text-center w-full md:w-auto transition"
-        >
-          Add to Watchlist
-        </button>
-      </div>
-    </Link>
-  );
-
   return (
-    <div className="bg-background  text-gray-900 min-h-screen">
-      <Navigation />
-      <div className="mt-28 mx-4 md:mx-8">
-        {/* Hero Section */}
-        <div className="  relative w-full flex flex-col items-start justify-center py-8 md:py-12 px-4 md:px-6 mb-10 animate-fadeIn">
-          <h1 className="text-3xl md:text-5xl font-extrabold mb-2  md:mb-3 leading-tight md:leading-snug tracking-tight">
-            <span className="text-yellow-500   drop-shadow-md">Film</span>
-            <span className="text-black dark:text-white drop-shadow-sm ml-1">
-              Nest
-            </span>
+    <div className="min-h-screen bg-neutral-950 text-white">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 md:px-8">
+        {/* Hero */}
+        <div className="relative mb-14 overflow-hidden rounded-3xl bg-gradient-to-br from-yellow-400/20 via-neutral-900 to-neutral-950 px-6 py-14 ring-1 ring-white/10 md:px-12 md:py-20">
+          <h1 className="text-4xl font-extrabold tracking-tight md:text-6xl">
+            <span className="text-yellow-400">Film</span>Nest
           </h1>
-          <p className="text-gray-400 font-medium text-lg md:text-xl max-w-xl mt-2">
-            Discover your next favorite movie or TV show!
+          <p className="mt-4 max-w-xl text-lg text-neutral-300 md:text-xl">
+            Discover your next favorite movie or TV show.
           </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/Movies"
+              className="rounded-xl bg-yellow-400 px-6 py-3 font-bold text-black transition hover:bg-yellow-300"
+            >
+              Browse movies
+            </Link>
+            <Link
+              href="/TVShows"
+              className="rounded-xl border border-white/20 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
+            >
+              Browse TV shows
+            </Link>
+          </div>
         </div>
 
-        {/* Recommended Movies */}
-        <section className="mb-16">
-          <h2 className="dark:text-white text-3xl font-bold mb-8 px-2 md:px-4">
-            Recommended Movies
-          </h2>
-          <div className="grid grid-cols-1 xl1200:grid-cols-2 2xl:grid-cols-3 gap-6 md:gap-8 px-2 md:px-0">
+        {/* Filmovi */}
+        <section className="mb-14">
+          <div className="mb-6 flex items-end justify-between">
+            <h2 className="text-2xl font-bold md:text-3xl">
+              Recommended Movies
+            </h2>
+            <Link
+              href="/Movies"
+              className="text-sm font-semibold text-yellow-400 hover:underline"
+            >
+              See all →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 xl:grid-cols-6">
             {movies.map((movie) => (
-              <MediaCard key={movie.id} item={movie} type="movie" />
+              <MediaCard
+                key={movie.id}
+                item={movie}
+                type="movie"
+                onAdd={addToWatchlist}
+              />
             ))}
           </div>
         </section>
 
-        {/* Trending TV Shows */}
-        <section className="mb-16">
-          <h2 className="dark:text-white text-3xl font-bold mb-8 px-2 md:px-4">
-            Trending TV Shows
-          </h2>
-          <div className="grid grid-cols-1 xl1200:grid-cols-2 2xl:grid-cols-3 gap-6 md:gap-8 px-2 md:px-0">
+        {/* Serije */}
+        <section>
+          <div className="mb-6 flex items-end justify-between">
+            <h2 className="text-2xl font-bold md:text-3xl">
+              Trending TV Shows
+            </h2>
+            <Link
+              href="/TVShows"
+              className="text-sm font-semibold text-yellow-400 hover:underline"
+            >
+              See all →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 xl:grid-cols-6">
             {tvShows.map((tvShow) => (
-              <MediaCard key={tvShow.id} item={tvShow} type="tv_show" />
+              <MediaCard
+                key={tvShow.id}
+                item={tvShow}
+                type="tv_show"
+                onAdd={addToWatchlist}
+              />
             ))}
           </div>
         </section>
